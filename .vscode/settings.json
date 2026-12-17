@@ -1,0 +1,5 @@
+{
+    "git.autoRepositoryDetection": true,
+    "git.repositoryScanMaxDepth": 2,
+    "scm.repositories.sortOrder": "path"
+}

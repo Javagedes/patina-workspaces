@@ -1,0 +1,7 @@
+/*/
+/*.code-workspace
+
+!/.github/
+!/scripts/
+!/.cargo/
+!/.vscode/
