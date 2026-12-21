@@ -65,11 +65,18 @@ If configuration generation fails, report the error and preserve the partially c
 
 ## VS Code workspace file
 
-After the workspace is created, add it to the local, Git-ignored `patina.code-workspace` file at
-the repository root so rust-analyzer discovers its Cargo projects. Create the file if it is missing,
-with `{ "path": "." }` as the first folder and `"scm.repositories.sortOrder": "path"` in
-`settings`. Append `{ "path": "<workspace>" }` to `folders` if it is not already listed. Do not
-remove or reorder existing entries.
+After generating Cargo configuration, `clone-workspace.py` invokes
+`scripts/workspace_vscode.py` to add the workspace to the local, Git-ignored
+`patina.code-workspace` file. The helper creates the file if missing with `{ "path":
+"." }` as the first folder and `"scm.repositories.sortOrder": "path"` in
+`settings`. It appends the new workspace without removing or reordering existing
+folders, and ensures `git.ignoredRepositories` contains the known recursive
+`patina-qemu` submodule paths. New direct submodules discovered in the cloned
+`patina-qemu` repository are added as well. These paths hide submodule
+repositories from VS Code Source Control across all registered workspaces;
+they do not affect command-line Git.
+
+Do not edit `patina.code-workspace` separately after the helper succeeds.
 
 ## Requirements
 
@@ -94,6 +101,7 @@ Report:
   - `patina-qemu`
 - Confirmation that `.cargo/config.toml` was generated.
 - Confirmation that the workspace was added to `patina.code-workspace`.
+- Confirmation that `git.ignoredRepositories` includes the known `patina-qemu` submodule paths.
 - The number of local dependency patches generated.
 - The additional remote name and organization, if configured.
 

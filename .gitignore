@@ -5,3 +5,4 @@
 !/scripts/
 !/.cargo/
 !/.vscode/
+/scripts/**/__pycache__/

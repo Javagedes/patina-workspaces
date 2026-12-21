@@ -26,8 +26,11 @@ for details.
    build, or boot firmware.
 2. Then run
    [`/initialize-workspace ws-sdk`](./.github/skills/initialize-workspace/SKILL.md).
-   Initialization checks local Cargo dependency resolution and sets up both
-   Q35 and ArmVirt, in that order. It does not build firmware or launch QEMU.
+   Initialization checks out a local workspace branch in all four clones:
+   `personal/ws-sdk` with only `origin`, or `personal/java/ws-sdk` with an
+   additional remote named `java`. It then checks local Cargo dependency
+   resolution and sets up Q35 and ArmVirt, in that order. It does not build
+   firmware or launch QEMU.
 3. Repeat with a different name, such as `ws-armvirt`, for a task that needs its
    own checkouts.
 
@@ -83,6 +86,15 @@ The [VS Code workspace settings](./.vscode/settings.json) enable automatic Git
 repository detection and scan two levels deep, so you can view diffs for the
 nested clones in the same window. If a clone does not appear in **Source
 Control**, run **Developer: Reload Window** to rescan.
+
+Workspace creation ensures the known `patina-qemu` submodule paths are included
+in `git.ignoredRepositories` in the local `patina.code-workspace` settings.
+These paths are relative to each workspace root, so submodules are hidden from
+Source Control in all registered workspaces while the parent `patina-qemu`
+repository remains visible. New direct submodules are added from the cloned
+repository. This does not change Git's command-line behavior. If upstream adds
+nested submodules, update the maintained recursive path inventory in
+`scripts/workspace_vscode.py`.
 
 | What you want to do | Example in Copilot Chat |
 | --- | --- |

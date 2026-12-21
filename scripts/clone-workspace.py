@@ -120,6 +120,25 @@ def generate_workspace_config(workspace: Path) -> None:
     )
 
 
+def register_vscode_workspace(workspace: Path) -> None:
+    script = repository_root() / "scripts" / "workspace_vscode.py"
+
+    if not script.is_file():
+        raise WorkspaceCreationError(
+            f"VS Code workspace helper not found: {script}"
+        )
+
+    print("Registering VS Code workspace...")
+    subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            workspace.name,
+        ],
+        check=True,
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Create a Patina development workspace."
@@ -183,6 +202,7 @@ def main() -> int:
             )
 
         generate_workspace_config(workspace)
+        register_vscode_workspace(workspace)
 
         print()
         print(f"Workspace created successfully: {workspace}")

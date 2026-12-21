@@ -158,6 +158,12 @@ Document every public Rust item, even when a short summary is sufficient.
 - Link related items and include examples for complex APIs.
 - Follow existing Patina documentation conventions.
 
+Do not call data structures "wires", "wire types", or "wire representations" just
+because they can be serialized or viewed as bytes (including via `zerocopy`).
+Name the structure by what it represents, such as an ACPI table header. When
+describing its encoding, use terms like "table bytes", "serialized bytes", or
+"binary layout", as appropriate.
+
 Before handing off completed work, update affected documentation and verify examples against the final implementation.
 
 ## Patina development references
@@ -223,6 +229,12 @@ Do not duplicate package-discovery, patch-generation, or patch-validation logic 
 `scripts/clone-workspace.py` invokes `workspace-config.py` to generate the configuration when creating a new workspace.
 
 The `initialize-workspace` and `inspect-workspace` skills invoke `workspace-config.py` to validate an existing configuration.
+
+`scripts/workspace_vscode.py` is the single helper responsible for registering
+development workspaces in the local `patina.code-workspace` file and maintaining
+the `git.ignoredRepositories` entries for `patina-qemu` submodules. Workspace
+creation invokes it after generating Cargo configuration. Preserve existing
+folder entries and settings when updating the local file.
 
 ### Package discovery
 

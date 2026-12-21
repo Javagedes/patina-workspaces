@@ -36,6 +36,39 @@ Run `git status -sb` in each repository and report existing modifications.
 
 Do not discard, overwrite, or modify existing user changes.
 
+### Check out the workspace branch
+
+Run `git remote` in each of the four clones (not their submodules).
+If `origin` is the only remote in all four, use `personal/<workspace-name>`.
+If all four have the same single additional remote, use
+`personal/<remote-name>/<workspace-name>` (for example,
+`personal/java/ws-sdk`, or `personal/personal/ws-sdk` for a remote named
+`personal`). If the remote lists do not make the choice clear, ask the user
+which name to use before changing any branches.
+
+Check the chosen name with `git check-ref-format --branch "<branch>"` and
+confirm no clone that needs to switch has staged, unstaged, or untracked
+changes before switching any clone. If a switch would affect a dirty clone,
+report it and stop. Leave clones already on the target branch as they are.
+
+In each remaining clone, check for the exact local ref with
+`git show-ref --verify --quiet "refs/heads/<branch>"`. If it exists, switch
+to it without resetting it:
+
+```bash
+git switch --no-guess --no-overwrite-ignore "<branch>"
+```
+
+If the local branch does not exist, create it from the clone's current `HEAD`:
+
+```bash
+git switch --no-overwrite-ignore --no-track -c "<branch>"
+```
+
+Do not fetch, push, set upstream tracking, or force a switch. If a Git
+command fails, report the affected clone and any switches already completed,
+then stop before continuing setup.
+
 ## 2. Validate Cargo configuration
 
 Before running Cargo commands, validate the workspace-level configuration:
@@ -183,7 +216,7 @@ Report setup and update results independently.
 
 Initialization is successful only when:
 
-- All four repositories are present.
+- All four repositories are present and on the workspace branch.
 - Workspace-level Cargo configuration is valid.
 - Local dependency patches resolve correctly.
 - Both Rust targets and the pinned toolchain are available.
@@ -199,7 +232,7 @@ Do not claim successful initialization if either platform fails.
 Provide a summary containing:
 
 1. Workspace name and location.
-2. Git state of all four repositories.
+2. Workspace branch name, which clones created or switched to it, and any existing changes.
 3. Cargo configuration validation and patch count.
 4. Rust toolchain and target availability.
 5. Cargo dependency resolution results for both platforms.
